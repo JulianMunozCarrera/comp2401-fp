@@ -11,6 +11,23 @@
     them, with these names and parameters. Everything else is yours to design.
 */
 
+#define NAME_LEN 24 // room and hunter names are 24 bytes in the files
+
+struct BldgHeader {
+    char label[4]; // spots 0-3, the letters BLDG
+    uint8_t version; // spot 4, the version (1 byte)
+    uint8_t entry; //spot 5, which room is the front door (1 byte) 
+    uint16_t room_count; // spots 6-7, how many rooms (2 bytes, therefore 16 bits)
+    uint8_t devices[5]; // spots 8-12, one byte per device type
+    uint8_t reserved[3] // spots 13-15, unused
+};
+
+struct RoomRecord {
+    char name[24]; // the rooms name
+    uint32_t connections; // one number, each bit says "connected to room #"
+}
+
+
 struct Building {
     // TODO: your fields
 };
