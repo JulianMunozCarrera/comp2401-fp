@@ -75,5 +75,22 @@ int building_load(struct Building* building, const char* path)
     return C_OK;
 }
 
-void building_print(const struct Building* building) { (void)building; }
+void building_print(const struct Building* building)
+{
+    printf("Building: %d rooms, entry: %s\n", building->room_count, building->entry->name);
+
+    for (int i = 0; i < building->room_count; i++) {
+        const struct Room* room = &building->rooms[i];
+        printf("[%d] %s ->", room->index, room->name);
+
+        for (int k = 0; k < room->neighbour_count; k++) {
+            if (k > 0) {
+                printf(",");
+            }
+            printf(" %s", room->neighbours[k]->name);
+        }
+        printf("\n");
+    }
+}
+
 void building_cleanup(struct Building* building) { (void)building; }
