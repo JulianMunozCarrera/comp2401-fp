@@ -25,6 +25,24 @@ int building_load(struct Building* building, const char* path)
         return C_ERR_BAD_INPUT;
     }
 
+    // 4. reject a building with no rooms rooms
+    if (header.room_count == 0) {
+        fclose(file);
+        return C_ERR_BAD_INPUT;
+    }
+
+    // 5. reject a building with too many rooms
+    if (header.room_count > BLDG_MAX_ROOMS) {
+        fclose(file);
+        return C_ERR_BAD_INPUT;
+    }
+
+    // 6. reject a entry room that doesn't exist
+    if (header.entry >= header.room_count) {
+        fclose(file);
+        return C_ERR_BAD_INPUT;
+    }
+
     // Temporary, print whats needed to check it matches the xxd
     printf("version %d, entry %d, rooms %d\n", header.version, header.entry, header.room_count);
 
