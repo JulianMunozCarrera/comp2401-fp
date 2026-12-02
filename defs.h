@@ -18,14 +18,14 @@ struct BldgHeader {
     uint8_t version; // spot 4, the version (1 byte)
     uint8_t entry; //spot 5, which room is the front door (1 byte) 
     uint16_t room_count; // spots 6-7, how many rooms (2 bytes, therefore 16 bits)
-    uint8_t devices[5]; // spots 8-12, one byte per device type
-    uint8_t reserved[3] // spots 13-15, unused
+    uint8_t devices[EVIDENCE_TYPE_COUNT]; // spots 8-12, one byte per device type
+    uint8_t reserved[3]; // spots 13-15, unused
 };
 
 struct RoomRecord {
-    char name[24]; // the rooms name
+    char name[NAME_LEN]; // the rooms name
     uint32_t connections; // one number, each bit says "connected to room #"
-}
+};
 
 
 struct Building {
