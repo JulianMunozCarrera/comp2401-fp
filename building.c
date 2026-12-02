@@ -4,7 +4,6 @@
 
 int building_load(struct Building* building, const char* path)
 {
-    (void)building; 
 
     // 1. first open the file
     FILE* file = fopen(path, "rb");
@@ -43,8 +42,34 @@ int building_load(struct Building* building, const char* path)
         return C_ERR_BAD_INPUT;
     }
 
-    // Temporary, print whats needed to check it matches the xxd
-    printf("version %d, entry %d, rooms %d\n", header.version, header.entry, header.room_count);
+    // 7. Read each room record and turn it into a Room
+    building->room_count = header.room_count;
+
+    for (int i = 0; i < building->room_count; i++) {
+        struct RoomRecord record;
+        if (fread(&record, sizeof(record), 1, file) != 1) {
+            fclose(file);
+            return C_ERR_BAD_INPUT;   // file ended too soon
+        }
+
+        struct Room* room = &building->rooms[i];   // arrow to the room we're filling
+
+        strncpy(room->name, record.name, NAME_LEN);
+        room->name[NAME_LEN - 1] = '\0';           // make sure the name ends properly
+        room->index = i;
+        room->neighbour_count = 0;
+
+        // 8. Check each bit, is this room connected to room j?
+        for (int j = 0; j < building->room_count; j++) {
+            if ((record.connections >> j) & 1) {
+                room->neighbours[room->neighbour_count] = &building->rooms[j];
+                room->neighbour_count++;
+            }
+        }
+    }
+
+    // 9. Remember which room is the entry
+    building->entry = &building->rooms[header.entry];
 
     fclose(file);
     return C_OK;

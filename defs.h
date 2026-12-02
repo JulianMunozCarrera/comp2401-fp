@@ -27,9 +27,18 @@ struct RoomRecord {
     uint32_t connections; // one number, each bit says "connected to room #"
 };
 
+struct Room {
+    char name[NAME_LEN]; // the rooms name
+    int index; //its position in the file (0, 1, 2...)
+    struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected arrows
+    int neighbour_count; // how many arrows are used
+};
+
 
 struct Building {
-    // TODO: your fields
+    struct Room rooms[BLDG_MAX_ROOMS]; // all the rooms in file order
+    int room_count; // how many are actually used
+    struct Room* entry; // pointer to the entry room
 };
 
 int  building_load(struct Building* building, const char* path);
