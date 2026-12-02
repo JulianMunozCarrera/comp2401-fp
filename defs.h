@@ -12,6 +12,7 @@
 */
 
 #define NAME_LEN 24 // room and hunter names are 24 bytes in the files
+#define HUNTERS_START_CAPACITY 4 // the hunters array starts with room for 4
 
 struct BldgHeader {
     char label[4]; // spots 0-3, the letters BLDG
@@ -34,15 +35,24 @@ struct Room {
     int neighbour_count; // how many arrows are used
 };
 
+struct Hunter {
+    char name[NAME_LEN]; // the hunter's name
+};
 
 struct Building {
     struct Room rooms[BLDG_MAX_ROOMS]; // all the rooms in file order
     int room_count; // how many are actually used
     struct Room* entry; // pointer to the entry room
+    struct Hunter** hunters; // growable/dynamic row of arrows to hunters
+    int hunter_count; // how many hunters are in it
+    int hunter_capacity; // how many slots the row has right now
 };
 
 int  building_load(struct Building* building, const char* path);
 void building_print(const struct Building* building);
 void building_cleanup(struct Building* building);
+int hunter_create(const char* name, struct Hunter** out);        // allocates one hunter
+int hunters_append(struct Building* building, struct Hunter* hunter); // adds to the array
+int building_load_crew(struct Building* building, const char* path); // loads hunters from a .crew file
 
 #endif

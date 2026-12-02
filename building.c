@@ -1,9 +1,15 @@
 #include <stdio.h>
 #include <string.h>
 #include "defs.h"
+#include <stdlib.h>
 
 int building_load(struct Building* building, const char* path)
 {
+
+    // 0. start with no hunters (the crew is loaded seperately)
+    building->hunters = NULL;
+    building->hunter_count = 0;
+    building->hunter_capacity = 0;
 
     // 1. first open the file
     FILE* file = fopen(path, "rb");
@@ -93,4 +99,89 @@ void building_print(const struct Building* building)
     }
 }
 
-void building_cleanup(struct Building* building) { (void)building; }
+void building_cleanup(struct Building* building)
+{
+    for (int i = 0; i < building->hunter_count; i++) {
+        free(building->hunters[i]);     // free each hunter, order matters (memory leaks)
+    }
+    free(building->hunters);            // then free the row of arrows
+
+    building->hunters = NULL;
+    building->hunter_count = 0;
+    building->hunter_capacity = 0;
+}
+
+// allocates one hunter with the given name
+int hunter_create(const char* name, struct Hunter** out)
+{
+    struct Hunter* hunter = malloc(sizeof(struct Hunter));
+    if (hunter == NULL) {
+        return C_ERR_ALLOC;
+    }
+    strncpy(hunter->name, name, NAME_LEN);
+    hunter->name[NAME_LEN - 1] = '\0';
+
+    *out = hunter;     // hand the new hunter back to the caller
+    return C_OK;
+}
+
+// adds a hunter to the building's growable array, growing it if it's full
+int hunters_append(struct Building* building, struct Hunter* hunter)
+{
+    // Full therefore make a bigger row first
+    if (building->hunter_count == building->hunter_capacity) {
+        int new_capacity;
+        if (building->hunter_capacity == 0) {
+            new_capacity = HUNTERS_START_CAPACITY;
+        } else {
+            new_capacity = building->hunter_capacity * 2;
+        }
+
+        struct Hunter** bigger = malloc(new_capacity * sizeof(struct Hunter*));
+        if (bigger == NULL) {
+            return C_ERR_ALLOC;
+        }
+
+        for (int i = 0; i < building->hunter_count; i++) {
+            bigger[i] = building->hunters[i];     // copy each arrow over
+        }
+
+        free(building->hunters);                  // throw away the old row
+        building->hunters = bigger;
+        building->hunter_capacity = new_capacity;
+    }
+
+    // Now there's space therefore put the hunter in the next free slot
+    building->hunters[building->hunter_count] = hunter;
+    building->hunter_count++;
+    return C_OK;
+}
+
+// Reads every hunter name from a .crew file into the building's hunter array
+int building_load_crew(struct Building* building, const char* path)
+{
+    FILE* file = fopen(path, "rb");
+    if (file == NULL) {
+        return C_ERR_IO;
+    }
+
+    char name[NAME_LEN];
+    while (fread(name, NAME_LEN, 1, file) == 1) {     // keep going until the file runs out
+        struct Hunter* hunter;
+        int rc = hunter_create(name, &hunter);
+        if (rc != C_OK) {
+            fclose(file);
+            return rc;
+        }
+
+        rc = hunters_append(building, hunter);
+        if (rc != C_OK) {
+            free(hunter);       // it never made it into the array, so free it here
+            fclose(file);
+            return rc;
+        }
+    }
+
+    fclose(file);
+    return C_OK;
+}
