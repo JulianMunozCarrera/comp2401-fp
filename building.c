@@ -64,6 +64,9 @@ int building_load(struct Building* building, const char* path)
         room->name[NAME_LEN - 1] = '\0';           // make sure the name ends properly
         room->index = i;
         room->neighbour_count = 0;
+        room->has_ghost = false;
+        room->hunter_count = 0;
+        room->evidence = EV_NONE;
 
         // 8. Check each bit, is this room connected to room j?
         for (int j = 0; j < building->room_count; j++) {

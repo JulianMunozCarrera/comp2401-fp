@@ -33,6 +33,9 @@ struct Room {
     int index; //its position in the file (0, 1, 2...)
     struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected arrows
     int neighbour_count; // how many arrows are used
+    bool has_ghost; // is the ghost in this room right now?
+    int hunter_count; // how many hunters are in this room
+    EvidenceByte evidence; // evidence the ghost left here (bits)
 };
 
 struct Hunter {
@@ -54,5 +57,10 @@ void building_cleanup(struct Building* building);
 int hunter_create(const char* name, struct Hunter** out);        // allocates one hunter
 int hunters_append(struct Building* building, struct Hunter* hunter); // adds to the array
 int building_load_crew(struct Building* building, const char* path); // loads hunters from a .crew file
+void room_place(struct Room* room, enum EntityKind kind, struct Recorder* rec, int arg);  // starts an entity in a room
+void room_enter(struct Room* room, enum EntityKind kind, struct Recorder* rec, int arg);  // entity enters a room
+void room_leave(struct Room* room, enum EntityKind kind, struct Recorder* rec);           // entity leaves a room
+void room_exit(struct Room* room, enum EntityKind kind, struct Recorder* rec, int reason); // entity leaves for good
+void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evidence);     // ghost leaves evidence
 
 #endif
