@@ -53,6 +53,17 @@ void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evide
     record_event(rec, REC_HAUNT, room->index, evidence);
 }
 
+// The ghost leaves only if no hunter is here and returns true if it left
+bool room_ghost_try_leave(struct Room* room, struct Recorder* rec)
+{
+    if (room->hunter_count > 0) {
+        return false;
+    }
+    room->has_ghost = false;
+    record_event(rec, REC_LEAVE, room->index, 0);
+    return true;
+}
+
 EvidenceByte room_search(struct Room* room, struct Recorder* recorder,
                          enum EvidenceType device)
 {

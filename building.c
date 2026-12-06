@@ -1,3 +1,4 @@
+// building.c, loading, printing and cleaning up the building and its crew
 #include <stdio.h>
 #include <string.h>
 #include "defs.h"

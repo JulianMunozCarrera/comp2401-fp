@@ -1,3 +1,4 @@
+// main.c, sets up the drill, runs it, and cleans up
 #include <stdio.h>
 
 #include "defs.h"
@@ -22,18 +23,58 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // Temporary, check the crew loaded
+    struct Ghost ghost = {0};
+    rc = ghost_place(&ghost, &building);
+    if (rc != C_OK) {
+        fprintf(stderr, "Could not place ghost: %s\n", c_strerror(rc));
+        building_cleanup(&building);
+        return 1;
+    } 
     for (int i = 0; i < building.hunter_count; i++) {
         building.hunters[i]->fear_limit = config.fear_max;
         rc = hunter_place(building.hunters[i], building.entry, i);
         if (rc != C_OK) {
             fprintf(stderr, "Could not place hunter %d: %s\n", i, c_strerror(rc));
+            recorder_close(&ghost.rec);
             building_cleanup(&building);
             return 1;
         }
     }
 
-    // TODO: run the drill: sequential, or threaded with --threaded.
+    // run the drill: sequential, or threaded with --threaded.
+
+    for (;;) {
+        if (!ghost.exited) {
+            ghost_turn(&ghost);
+        }
+
+        bool anyone_active = !ghost.exited;
+
+        for (int i = 0; i < building.hunter_count; i++) {
+            struct Hunter* hunter = building.hunters[i];
+            if (hunter->exit_reason != EXIT_NONE) {
+                continue;
+            }
+
+            rc = hunter_turn(hunter);
+            if (rc != C_OK) {
+                fprintf(stderr, "Hunter %d turn failed: %s\n", i, c_strerror(rc));
+                recorder_close(&ghost.rec);
+                building_cleanup(&building);
+                return 1;
+            }
+
+            if (hunter->exit_reason == EXIT_NONE) {
+                anyone_active = true;
+            }
+        }
+
+        if (!anyone_active) {
+            break;
+        }
+    }
+
+    recorder_close(&ghost.rec);
     // TODO: print the results.
 
     building_cleanup(&building);

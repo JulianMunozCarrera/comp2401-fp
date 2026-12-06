@@ -13,6 +13,10 @@
 
 #define NAME_LEN 24 // room and hunter names are 24 bytes in the files
 #define HUNTERS_START_CAPACITY 4 // the hunters array starts with room for 4
+#define GHOST_TURN_BUDGET  200  // turns before the ghost leaves at dawn
+#define GHOST_HAUNT_CHANCE 30   // % chance to haunt on a turn
+#define GHOST_MOVE_CHANCE  40   // % chance to move on a turn
+#define PERCENT            100  // random rolls are out of 100
 #define HUNTER_TURN_BUDGET 200 
 
 struct BldgHeader {
@@ -64,6 +68,14 @@ struct Van {
     EvidenceByte case_board;
 };
 
+struct Ghost {
+    enum GhostType  type;        // which ghost (its 3 evidence bits)
+    struct Room*    room;        // the room  in
+    int             turns_left;  // turns until dawn
+    bool            exited;      // has it left the building?
+    struct Recorder rec;         // its diary
+};
+
 struct Building {
     struct Room rooms[BLDG_MAX_ROOMS]; // all the rooms in file order
     int room_count; // how many are actually used
@@ -85,6 +97,9 @@ void room_enter(struct Room* room, enum EntityKind kind, struct Recorder* rec, i
 void room_leave(struct Room* room, enum EntityKind kind, struct Recorder* rec);           // entity leaves a room
 void room_exit(struct Room* room, enum EntityKind kind, struct Recorder* rec, int reason); // entity leaves for good
 void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evidence);     // ghost leaves evidence
+bool room_ghost_try_leave(struct Room* room, struct Recorder* rec); // ghost leaves only if no hunters
+int  ghost_place(struct Ghost* ghost, struct Building* building);  // picks type and starting room
+void ghost_turn(struct Ghost* ghost);                              // runs one ghost turn
 
 
 EvidenceByte room_search(struct Room* room, struct Recorder* recorder, enum EvidenceType device); // searches the room with one device and returns any matching evidence //
