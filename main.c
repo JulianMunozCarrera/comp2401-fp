@@ -1,3 +1,4 @@
+// main.c, sets up the drill, runs it, and cleans up
 #include <stdio.h>
 
 #include "defs.h"
