@@ -75,7 +75,21 @@ int main(int argc, char* argv[])
     }
 
     recorder_close(&ghost.rec);
-    // TODO: print the results.
+    
+    // Results, each hunter's exit reason, the board's verdict, and the actual ghost
+    printf("\n=== Results ===\n");
+    for (int i = 0; i < building.hunter_count; i++) {
+        struct Hunter* hunter = building.hunters[i];
+        printf("%s: %s\n", hunter->name, exit_reason_to_string(hunter->exit_reason));
+    }
+
+    enum GhostType identified;
+    if (van_identify_ghost(&building.van, &identified)) {
+        printf("Case board identifies: %s\n", ghost_to_string(identified));
+    } else {
+        printf("Case board: not enough evidence to identify the ghost\n");
+    }
+    printf("Actual ghost: %s\n", ghost_to_string(ghost.type));
 
     building_cleanup(&building);
 
