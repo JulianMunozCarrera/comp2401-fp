@@ -1,4 +1,4 @@
-// manages the trail hunters use to retrace their steps 
+// hunter.c, hunter placement, movement, the breadcrumb trail, searching, and its turn
 #include "defs.h"
 #include <stdlib.h>
 

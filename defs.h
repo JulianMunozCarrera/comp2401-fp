@@ -20,7 +20,7 @@
 #define GHOST_HAUNT_CHANCE 30   // % chance to haunt on a turn
 #define GHOST_MOVE_CHANCE  40   // % chance to move on a turn
 #define PERCENT            100  // random rolls are out of 100
-#define HUNTER_TURN_BUDGET 200 
+#define HUNTER_TURN_BUDGET 200 // turns before a hunter leaves at dawn
 
 struct BldgHeader {
     char label[4]; // spots 0-3, the letters BLDG
@@ -88,9 +88,9 @@ struct Building {
     int hunter_capacity; // how many slots the row has right now
 };
 
-int  building_load(struct Building* building, const char* path);
-void building_print(const struct Building* building);
-void building_cleanup(struct Building* building);
+int  building_load(struct Building* building, const char* path); // loads rooms and connections from a .bldg file
+void building_print(const struct Building* building); // prints the building and each room's connections
+void building_cleanup(struct Building* building); // frees everything the building owns
 int hunter_create(const char* name, struct Hunter** out);        // allocates one hunter
 int hunters_append(struct Building* building, struct Hunter* hunter); // adds to the array
 int building_load_crew(struct Building* building, const char* path); // loads hunters from a .crew file
