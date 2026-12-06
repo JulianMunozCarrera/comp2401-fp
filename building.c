@@ -80,7 +80,9 @@ int building_load(struct Building* building, const char* path)
 
     // 9. Remember which room is the entry
     building->entry = &building->rooms[header.entry];
-
+    for (int i = 0; i < EVIDENCE_TYPE_COUNT; i++) {
+        building->van.available[i] = header.devices[i];
+    }
     fclose(file);
     return C_OK;
 }
@@ -127,6 +129,7 @@ int hunter_create(const char* name, struct Hunter** out)
     strncpy(hunter->name, name, NAME_LEN);
     hunter->name[NAME_LEN - 1] = '\0';
     hunter->current_room = NULL;
+    hunter->device = EV_NONE;
     hunter->trail = NULL;
     hunter->recorder = (struct Recorder){0};
     *out = hunter;     // hand the new hunter back to the caller

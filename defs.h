@@ -44,14 +44,20 @@ struct TrailNode;
 struct Hunter {
     char name[NAME_LEN]; // the hunter's name
     struct Room* current_room;
+    enum EvidenceType device;
     struct TrailNode* trail; 
     struct Recorder recorder;
+};
+
+struct Van {
+    int available[EVIDENCE_TYPE_COUNT];
 };
 
 struct Building {
     struct Room rooms[BLDG_MAX_ROOMS]; // all the rooms in file order
     int room_count; // how many are actually used
     struct Room* entry; // pointer to the entry room
+    struct Van van; 
     struct Hunter** hunters; // growable/dynamic row of arrows to hunters
     int hunter_count; // how many hunters are in it
     int hunter_capacity; // how many slots the row has right now
@@ -74,6 +80,9 @@ struct Room* hunter_trail_pop(struct Hunter* hunter); // removes and returns the
 void hunter_trail_clear(struct Hunter* hunter); // frees all breadcrumbs in the hunter's trail //
 int hunter_place(struct Hunter* hunter, struct Room* entry, int crew_index); // opens the hunter's recorder and places the hunter at the entry //
 int hunter_move_outward(struct Hunter* hunter, int neighbour_index); // moves the hunter through a connection in its current room //
-int hunter_move_back(struct Hunter* hunter); // Moves the hunter to the room at the top of its trail //
+int hunter_move_back(struct Hunter* hunter); // moves the hunter to the room at the top of its trail //
+
+bool van_checkout(struct Van* van, struct Hunter* hunter, enum EvidenceType device); // tries to give the hunter one requested device from the van //
+bool van_return(struct Van* van, struct Hunter* hunter); // returns the device the hunter is holding to the van //
 
 #endif
