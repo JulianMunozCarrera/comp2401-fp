@@ -1,6 +1,6 @@
 # Final Project: Simulating the Hunt
 
-Partner #1: Julian Munoz (101345740)
+Partner #1: Julian Munoz (101345740) \
 Partner #2: Christopher Neville (student id)
 
 - Julian worked on the building (loading, printing and rejecting bad `.bldg` files), the crew in a growable
