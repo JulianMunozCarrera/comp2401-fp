@@ -13,6 +13,7 @@
 
 #define NAME_LEN 24 // room and hunter names are 24 bytes in the files
 #define HUNTERS_START_CAPACITY 4 // the hunters array starts with room for 4
+#define HUNTER_TURN_BUDGET 200 
 
 struct BldgHeader {
     char label[4]; // spots 0-3, the letters BLDG
@@ -49,6 +50,10 @@ struct Hunter {
     struct Room* current_room;
     enum EvidenceType device;
     EvidenceByte unreported_evidence;
+    int fear;
+    int fear_limit;
+    int turns_left;
+    enum ExitReason exit_reason;
     struct TrailNode* trail; 
     struct Recorder recorder;
 };

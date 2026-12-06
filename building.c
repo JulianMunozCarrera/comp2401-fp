@@ -133,6 +133,10 @@ int hunter_create(const char* name, struct Hunter** out)
     hunter->current_room = NULL;
     hunter->device = EV_NONE;
     hunter->unreported_evidence = EV_NONE;
+    hunter->fear = 0;
+    hunter->fear_limit = DEFAULT_FEAR_MAX;
+    hunter->turns_left = HUNTER_TURN_BUDGET;
+    hunter->exit_reason = EXIT_NONE;
     hunter->trail = NULL;
     hunter->recorder = (struct Recorder){0};
     *out = hunter;     // hand the new hunter back to the caller

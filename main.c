@@ -24,6 +24,7 @@ int main(int argc, char* argv[])
 
     // Temporary, check the crew loaded
     for (int i = 0; i < building.hunter_count; i++) {
+        building.hunters[i]->fear_limit = config.fear_max;
         rc = hunter_place(building.hunters[i], building.entry, i);
         if (rc != C_OK) {
             fprintf(stderr, "Could not place hunter %d: %s\n", i, c_strerror(rc));

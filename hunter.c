@@ -139,19 +139,37 @@ static bool hunter_visit_van(struct Hunter* hunter)
     return false;
 }
 
+static void hunter_exit(struct Hunter* hunter, enum ExitReason reason)
+{
+    room_exit(hunter->current_room, ENTITY_HUNTER, &hunter->recorder, reason);
+    hunter->current_room = NULL;
+    hunter->exit_reason = reason;
+    hunter->unreported_evidence = EV_NONE;
+    hunter_trail_clear(hunter);
+}
+
 int hunter_turn(struct Hunter* hunter)
 {
     struct Room* room = hunter->current_room;
     if (room == NULL) {
         return C_ERR_BAD_ARG;
     }
-
+    if (room->has_ghost) {
+        hunter->fear++;
+    }
+    if (hunter->fear >= hunter->fear_limit) {
+        hunter_exit(hunter, EXIT_AFRAID);
+        return C_OK;
+    }
+    if (hunter->turns_left <= 0) {
+        hunter_exit(hunter, EXIT_DAWN);
+        return C_OK;
+    }
     bool needs_van = hunter->device == EV_NONE ||
                      hunter->unreported_evidence != EV_NONE;
 
     if (room->van != NULL && needs_van && hunter_visit_van(hunter)) {
-        room_exit(room, ENTITY_HUNTER, &hunter->recorder, EXIT_EVIDENCE);
-        hunter->current_room = NULL;
+        hunter_exit(hunter, EXIT_EVIDENCE);
         return C_OK;
     }
 
@@ -169,7 +187,7 @@ int hunter_turn(struct Hunter* hunter)
             status = hunter_move_outward(hunter, next);
         }
     }
-
+    hunter->turns_left--;
     record_end_turn(&hunter->recorder);
     return status;
 }
