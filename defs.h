@@ -1,6 +1,9 @@
 #ifndef DEFS_H
 #define DEFS_H
 
+#include <pthread.h> // part b
+#include <semaphore.h> // part b
+
 #include "common.h"
 #include "tools.h"
 
@@ -33,7 +36,11 @@ struct RoomRecord {
     uint32_t connections; // one number, each bit says "connected to room #"
 };
 
-struct Van;
+struct Van {
+    sem_t devices[EVIDENCE_TYPE_COUNT]; // free devices of each type, one counting semaphore per type
+    EvidenceByte case_board;            // evidence reported so far
+    pthread_mutex_t board_lock;         // protects case_board
+};
 
 struct Room {
     char name[NAME_LEN]; // the rooms name
@@ -45,6 +52,7 @@ struct Room {
     bool has_ghost; // is the ghost in this room right now?
     int hunter_count; // how many hunters are in this room
     EvidenceByte evidence; // evidence the ghost left here (bits)
+    pthread_mutex_t lock; // protects has_ghost, hunter_count and evidence
 };
 
 struct TrailNode;
@@ -60,12 +68,6 @@ struct Hunter {
     enum ExitReason exit_reason;
     struct TrailNode* trail; 
     struct Recorder recorder;
-};
-
-
-struct Van {
-    int available[EVIDENCE_TYPE_COUNT];
-    EvidenceByte case_board;
 };
 
 struct Ghost {
@@ -116,6 +118,11 @@ int hunter_turn(struct Hunter* hunter); // runs one turn for an active hunter //
 bool van_checkout(struct Van* van, struct Hunter* hunter, enum EvidenceType device); // tries to give the hunter one requested device from the van //
 bool van_return(struct Van* van, struct Hunter* hunter); // returns the device the hunter is holding to the van //
 bool van_report(struct Van* van, struct Hunter* hunter); // adds a hunter's unreported evidence to the shared board at the van //
-bool van_identify_ghost(const struct Van* van, enum GhostType* ghost); // checks the case board and writes the identified ghost type if solved //
+bool van_identify_ghost(struct Van* van, enum GhostType* ghost); // checks the case board and writes the identified ghost type if solved //
+
+// Part b
+void* ghost_thread(void* arg);          // thread body, runs ghost turns until it exits
+void* hunter_thread(void* arg);         // thread body, runs hunter turns until it exits
+bool room_has_ghost(struct Room* room); // checks, under the room's lock, if the ghost is here
 
 #endif 

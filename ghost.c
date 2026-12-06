@@ -72,3 +72,13 @@ void ghost_turn(struct Ghost* ghost)
 
     record_end_turn(&ghost->rec);
 }
+
+// Part b, runs the ghost's turns on its own thread until it leaves at dawn
+void* ghost_thread(void* arg)
+{
+    struct Ghost* ghost = arg;
+    while (!ghost->exited) {
+        ghost_turn(ghost);
+    }
+    return NULL;
+}

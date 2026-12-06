@@ -1,4 +1,4 @@
-/* Manages the van's equipment inventory. */
+// van.c, the van's devices (one counting semaphore per type) and the case board (with its lock)
 #include "defs.h"
 
 bool van_checkout(struct Van* van, struct Hunter* hunter,
@@ -8,11 +8,13 @@ bool van_checkout(struct Van* van, struct Hunter* hunter,
     int index = evidence_index(device);
 
     if (room == NULL || !room->is_entry || hunter->device != EV_NONE ||
-        index < 0 || van->available[index] <= 0) {
+        index < 0) {
         return false;
     }
+    if (sem_trywait(&van->devices[index]) != 0) {
+        return false;                      // none of this device free right now
+    }
 
-    van->available[index]--;
     hunter->device = device;
     record_event(&hunter->recorder, REC_CHECKOUT, room->index, device);
 
@@ -29,8 +31,8 @@ bool van_return(struct Van* van, struct Hunter* hunter)
     }
 
     record_event(&hunter->recorder, REC_RETURN, room->index, hunter->device);
-    van->available[index]++;
     hunter->device = EV_NONE;
+    sem_post(&van->devices[index]);        // put the device back, counter + 1
 
     return true;
 }
@@ -44,14 +46,19 @@ bool van_report(struct Van* van, struct Hunter* hunter)
         return false;
     }
 
+    pthread_mutex_lock(&van->board_lock);
     van->case_board |= reported;
     record_event(&hunter->recorder, REC_REPORT, room->index, reported);
+    pthread_mutex_unlock(&van->board_lock);
     hunter->unreported_evidence = EV_NONE;
 
     return true;
 }
 
-bool van_identify_ghost(const struct Van* van, enum GhostType* ghost)
+bool van_identify_ghost(struct Van* van, enum GhostType* ghost)
 {
-    return evidence_identifies_ghost(van->case_board, ghost);
+    pthread_mutex_lock(&van->board_lock);
+    bool solved = evidence_identifies_ghost(van->case_board, ghost);
+    pthread_mutex_unlock(&van->board_lock);
+    return solved;
 }

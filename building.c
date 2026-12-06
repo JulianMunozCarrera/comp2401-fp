@@ -83,9 +83,15 @@ int building_load(struct Building* building, const char* path)
     // 9. Remember which room is the entry
     building->entry = &building->rooms[header.entry];
     for (int i = 0; i < EVIDENCE_TYPE_COUNT; i++) {
-        building->van.available[i] = header.devices[i];
+        sem_init(&building->van.devices[i], 0, header.devices[i]);
     }
     building->van.case_board = EV_NONE;
+    pthread_mutex_init(&building->van.board_lock, NULL);
+
+    // 10. Give every room its lock, only once the whole file has loaded
+    for (int i = 0; i < building->room_count; i++) {
+        pthread_mutex_init(&building->rooms[i].lock, NULL);
+    }
     fclose(file);
     return C_OK;
 }
@@ -110,6 +116,14 @@ void building_print(const struct Building* building)
 
 void building_cleanup(struct Building* building)
 {
+    for (int i = 0; i < building->room_count; i++) {
+        pthread_mutex_destroy(&building->rooms[i].lock);
+    }
+    for (int i = 0; i < EVIDENCE_TYPE_COUNT; i++) {
+        sem_destroy(&building->van.devices[i]);
+    }
+    pthread_mutex_destroy(&building->van.board_lock);
+
     for (int i = 0; i < building->hunter_count; i++) {
         hunter_trail_clear(building->hunters[i]);
         recorder_close(&building->hunters[i]->recorder);

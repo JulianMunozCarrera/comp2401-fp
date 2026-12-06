@@ -154,7 +154,7 @@ int hunter_turn(struct Hunter* hunter)
     if (room == NULL) {
         return C_ERR_BAD_ARG;
     }
-    if (room->has_ghost) {
+    if (room_has_ghost(room)) {
         hunter->fear++;
     }
     if (hunter->fear >= hunter->fear_limit) {
@@ -190,4 +190,16 @@ int hunter_turn(struct Hunter* hunter)
     hunter->turns_left--;
     record_end_turn(&hunter->recorder);
     return status;
+}
+
+// Part b, runs the hunter's turns on its own thread until it leaves
+void* hunter_thread(void* arg)
+{
+    struct Hunter* hunter = arg;
+    while (hunter->exit_reason == EXIT_NONE) {
+        if (hunter_turn(hunter) != C_OK) {
+            break;
+        }
+    }
+    return NULL;
 }
