@@ -22,8 +22,18 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // Temporary, check the crew loaded
-    printf("Loaded %d hunters\n", building.hunter_count);
+    struct Ghost ghost;
+    rc = ghost_place(&ghost, &building);
+    if (rc != C_OK) {
+        printf("Could not place ghost: %s\n", c_strerror(rc));
+        building_cleanup(&building);
+        return 1;
+    }
+
+    while (!ghost.exited) {
+        ghost_turn(&ghost);
+    }
+    recorder_close(&ghost.rec);
 
     // TODO: run the drill: sequential, or threaded with --threaded.
     // TODO: print the results.
