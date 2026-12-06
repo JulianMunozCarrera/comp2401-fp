@@ -31,6 +31,7 @@ struct RoomRecord {
 struct Room {
     char name[NAME_LEN]; // the rooms name
     int index; //its position in the file (0, 1, 2...)
+    bool is_entry;
     struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected arrows
     int neighbour_count; // how many arrows are used
     bool has_ghost; // is the ghost in this room right now?
@@ -38,8 +39,13 @@ struct Room {
     EvidenceByte evidence; // evidence the ghost left here (bits)
 };
 
+struct TrailNode;
+
 struct Hunter {
     char name[NAME_LEN]; // the hunter's name
+    struct Room* current_room;
+    struct TrailNode* trail; 
+    struct Recorder recorder;
 };
 
 struct Building {
@@ -62,5 +68,12 @@ void room_enter(struct Room* room, enum EntityKind kind, struct Recorder* rec, i
 void room_leave(struct Room* room, enum EntityKind kind, struct Recorder* rec);           // entity leaves a room
 void room_exit(struct Room* room, enum EntityKind kind, struct Recorder* rec, int reason); // entity leaves for good
 void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evidence);     // ghost leaves evidence
+
+int hunter_trail_push(struct Hunter* hunter, struct Room* room); // saves the room the hunter is leaving //
+struct Room* hunter_trail_pop(struct Hunter* hunter); // removes and returns the newest saved room, or NULL if the trail is empty //
+void hunter_trail_clear(struct Hunter* hunter); // frees all breadcrumbs in the hunter's trail //
+int hunter_place(struct Hunter* hunter, struct Room* entry, int crew_index); // opens the hunter's recorder and places the hunter at the entry //
+int hunter_move_outward(struct Hunter* hunter, int neighbour_index); // moves the hunter through a connection in its current room //
+int hunter_move_back(struct Hunter* hunter); // Moves the hunter to the room at the top of its trail //
 
 #endif

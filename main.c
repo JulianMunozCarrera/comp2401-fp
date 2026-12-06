@@ -23,7 +23,14 @@ int main(int argc, char* argv[])
     }
 
     // Temporary, check the crew loaded
-    printf("Loaded %d hunters\n", building.hunter_count);
+    for (int i = 0; i < building.hunter_count; i++) {
+        rc = hunter_place(building.hunters[i], building.entry, i);
+        if (rc != C_OK) {
+            fprintf(stderr, "Could not place hunter %d: %s\n", i, c_strerror(rc));
+            building_cleanup(&building);
+            return 1;
+        }
+    }
 
     // TODO: run the drill: sequential, or threaded with --threaded.
     // TODO: print the results.

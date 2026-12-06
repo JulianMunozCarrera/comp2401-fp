@@ -63,6 +63,7 @@ int building_load(struct Building* building, const char* path)
         strncpy(room->name, record.name, NAME_LEN);
         room->name[NAME_LEN - 1] = '\0';           // make sure the name ends properly
         room->index = i;
+        room->is_entry = (i == header.entry);
         room->neighbour_count = 0;
         room->has_ghost = false;
         room->hunter_count = 0;
@@ -105,6 +106,8 @@ void building_print(const struct Building* building)
 void building_cleanup(struct Building* building)
 {
     for (int i = 0; i < building->hunter_count; i++) {
+        hunter_trail_clear(building->hunters[i]);
+        recorder_close(&building->hunters[i]->recorder);
         free(building->hunters[i]);     // free each hunter, order matters (memory leaks)
     }
     free(building->hunters);            // then free the row of arrows
@@ -123,7 +126,9 @@ int hunter_create(const char* name, struct Hunter** out)
     }
     strncpy(hunter->name, name, NAME_LEN);
     hunter->name[NAME_LEN - 1] = '\0';
-
+    hunter->current_room = NULL;
+    hunter->trail = NULL;
+    hunter->recorder = (struct Recorder){0};
     *out = hunter;     // hand the new hunter back to the caller
     return C_OK;
 }
