@@ -64,6 +64,7 @@ int building_load(struct Building* building, const char* path)
         room->name[NAME_LEN - 1] = '\0';           // make sure the name ends properly
         room->index = i;
         room->is_entry = (i == header.entry);
+        room->van = room->is_entry ? &building->van : NULL;
         room->neighbour_count = 0;
         room->has_ghost = false;
         room->hunter_count = 0;
@@ -83,6 +84,7 @@ int building_load(struct Building* building, const char* path)
     for (int i = 0; i < EVIDENCE_TYPE_COUNT; i++) {
         building->van.available[i] = header.devices[i];
     }
+    building->van.case_board = EV_NONE;
     fclose(file);
     return C_OK;
 }
@@ -130,6 +132,7 @@ int hunter_create(const char* name, struct Hunter** out)
     hunter->name[NAME_LEN - 1] = '\0';
     hunter->current_room = NULL;
     hunter->device = EV_NONE;
+    hunter->unreported_evidence = EV_NONE;
     hunter->trail = NULL;
     hunter->recorder = (struct Recorder){0};
     *out = hunter;     // hand the new hunter back to the caller

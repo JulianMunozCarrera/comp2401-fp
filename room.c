@@ -52,3 +52,20 @@ void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evide
     room->evidence |= evidence;
     record_event(rec, REC_HAUNT, room->index, evidence);
 }
+
+EvidenceByte room_search(struct Room* room, struct Recorder* recorder,
+                         enum EvidenceType device)
+{
+    if (evidence_index(device) < 0) {
+        return EV_NONE;
+    }
+
+    record_event(recorder, REC_READ, room->index, device);
+
+    EvidenceByte found = room->evidence & device;
+    if (found != EV_NONE) {
+        record_event(recorder, REC_FOUND, room->index, found);
+    }
+
+    return found;
+}

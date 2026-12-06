@@ -28,10 +28,13 @@ struct RoomRecord {
     uint32_t connections; // one number, each bit says "connected to room #"
 };
 
+struct Van;
+
 struct Room {
     char name[NAME_LEN]; // the rooms name
     int index; //its position in the file (0, 1, 2...)
     bool is_entry;
+    struct Van* van;
     struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected arrows
     int neighbour_count; // how many arrows are used
     bool has_ghost; // is the ghost in this room right now?
@@ -45,12 +48,15 @@ struct Hunter {
     char name[NAME_LEN]; // the hunter's name
     struct Room* current_room;
     enum EvidenceType device;
+    EvidenceByte unreported_evidence;
     struct TrailNode* trail; 
     struct Recorder recorder;
 };
 
+
 struct Van {
     int available[EVIDENCE_TYPE_COUNT];
+    EvidenceByte case_board;
 };
 
 struct Building {
@@ -75,6 +81,9 @@ void room_leave(struct Room* room, enum EntityKind kind, struct Recorder* rec); 
 void room_exit(struct Room* room, enum EntityKind kind, struct Recorder* rec, int reason); // entity leaves for good
 void room_haunt(struct Room* room, struct Recorder* rec, enum EvidenceType evidence);     // ghost leaves evidence
 
+
+EvidenceByte room_search(struct Room* room, struct Recorder* recorder, enum EvidenceType device); // searches the room with one device and returns any matching evidence //
+
 int hunter_trail_push(struct Hunter* hunter, struct Room* room); // saves the room the hunter is leaving //
 struct Room* hunter_trail_pop(struct Hunter* hunter); // removes and returns the newest saved room, or NULL if the trail is empty //
 void hunter_trail_clear(struct Hunter* hunter); // frees all breadcrumbs in the hunter's trail //
@@ -82,7 +91,11 @@ int hunter_place(struct Hunter* hunter, struct Room* entry, int crew_index); // 
 int hunter_move_outward(struct Hunter* hunter, int neighbour_index); // moves the hunter through a connection in its current room //
 int hunter_move_back(struct Hunter* hunter); // moves the hunter to the room at the top of its trail //
 
+bool hunter_search(struct Hunter* hunter); // searches the hunter's current room and saves any matching evidence //
+int hunter_turn(struct Hunter* hunter); // runs one turn for an active hunter //
 bool van_checkout(struct Van* van, struct Hunter* hunter, enum EvidenceType device); // tries to give the hunter one requested device from the van //
 bool van_return(struct Van* van, struct Hunter* hunter); // returns the device the hunter is holding to the van //
+bool van_report(struct Van* van, struct Hunter* hunter); // adds a hunter's unreported evidence to the shared board at the van //
+bool van_identify_ghost(const struct Van* van, enum GhostType* ghost); // checks the case board and writes the identified ghost type if solved //
 
-#endif
+#endif 

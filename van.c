@@ -34,3 +34,24 @@ bool van_return(struct Van* van, struct Hunter* hunter)
 
     return true;
 }
+
+bool van_report(struct Van* van, struct Hunter* hunter)
+{
+    const struct Room* room = hunter->current_room;
+    EvidenceByte reported = hunter->unreported_evidence;
+
+    if (room == NULL || !room->is_entry || reported == EV_NONE) {
+        return false;
+    }
+
+    van->case_board |= reported;
+    record_event(&hunter->recorder, REC_REPORT, room->index, reported);
+    hunter->unreported_evidence = EV_NONE;
+
+    return true;
+}
+
+bool van_identify_ghost(const struct Van* van, enum GhostType* ghost)
+{
+    return evidence_identifies_ghost(van->case_board, ghost);
+}

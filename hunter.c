@@ -103,3 +103,73 @@ int hunter_move_back(struct Hunter* hunter)
 
     return C_OK;
 }
+
+bool hunter_search(struct Hunter* hunter)
+{
+    if (hunter->current_room == NULL) {
+        return false;
+    }
+
+    EvidenceByte found = room_search(hunter->current_room, &hunter->recorder,
+                                     hunter->device);
+    hunter->unreported_evidence |= found;
+
+    return found != EV_NONE;
+}
+
+static bool hunter_visit_van(struct Hunter* hunter)
+{
+    struct Van* van = hunter->current_room->van;
+
+    van_report(van, hunter);
+    if (van_identify_ghost(van, NULL)) {
+        return true;
+    }
+
+    van_return(van, hunter);
+
+    int start = tools_rand_int(0, EVIDENCE_TYPE_COUNT);
+    for (int offset = 0; offset < EVIDENCE_TYPE_COUNT; offset++) {
+        int index = (start + offset) % EVIDENCE_TYPE_COUNT;
+        if (van_checkout(van, hunter, evidence_from_index(index))) {
+            break;
+        }
+    }
+
+    return false;
+}
+
+int hunter_turn(struct Hunter* hunter)
+{
+    struct Room* room = hunter->current_room;
+    if (room == NULL) {
+        return C_ERR_BAD_ARG;
+    }
+
+    bool needs_van = hunter->device == EV_NONE ||
+                     hunter->unreported_evidence != EV_NONE;
+
+    if (room->van != NULL && needs_van && hunter_visit_van(hunter)) {
+        room_exit(room, ENTITY_HUNTER, &hunter->recorder, EXIT_EVIDENCE);
+        hunter->current_room = NULL;
+        return C_OK;
+    }
+
+    int status = C_OK;
+
+    if (hunter->device != EV_NONE) {
+        hunter_search(hunter);
+
+        if (hunter->unreported_evidence != EV_NONE) {
+            if (hunter->trail != NULL) {
+                status = hunter_move_back(hunter);
+            }
+        } else if (room->neighbour_count > 0) {
+            int next = tools_rand_int(0, room->neighbour_count);
+            status = hunter_move_outward(hunter, next);
+        }
+    }
+
+    record_end_turn(&hunter->recorder);
+    return status;
+}
