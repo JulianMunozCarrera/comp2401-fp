@@ -42,19 +42,30 @@ static int run_threaded(struct Ghost* ghost, struct Building* building)
     }
 
     pthread_t ghost_tid;
-    pthread_create(&ghost_tid, NULL, ghost_thread, ghost);
-    for (int i = 0; i < building->hunter_count; i++) {
-        pthread_create(&hunter_tids[i], NULL, hunter_thread, building->hunters[i]);
+    if (pthread_create(&ghost_tid, NULL, ghost_thread, ghost) != 0) {
+        free(hunter_tids);
+        return C_ERR_ALLOC;
+    }
+    int started = 0;
+    for (; started < building->hunter_count; started++) {
+        if (pthread_create(&hunter_tids[started], NULL, hunter_thread,
+                        building->hunters[started]) != 0) {
+            break;
+        }
     }
 
     pthread_join(ghost_tid, NULL);
-    for (int i = 0; i < building->hunter_count; i++) {
+    for (int i = 0; i < started; i++) {
         pthread_join(hunter_tids[i], NULL);
     }
 
     free(hunter_tids);
+
+    if (started != building->hunter_count) {
+        return C_ERR_ALLOC;
+    }
     return C_OK;
-}
+    }
 
 int main(int argc, char* argv[])
 {
