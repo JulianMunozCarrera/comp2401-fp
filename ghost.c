@@ -4,6 +4,9 @@
 // Picks the ghost's type and a random starting room other than the entry
 int ghost_place(struct Ghost* ghost, struct Building* building)
 {
+    if (building->room_count < 2) {
+        return C_ERR_BAD_INPUT;
+    }
     ghost->type = ghost_random();
     ghost->turns_left = GHOST_TURN_BUDGET;
     ghost->exited = false;
