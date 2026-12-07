@@ -1,5 +1,5 @@
-/* room.c, every change to a room (placing, entering, leaving, exiting, haunting),
-   each recorded as it happens and its shared by the ghost and the hunters */
+// room.c, every change to a room (placing, entering, leaving, exiting, haunting)
+// each recorded as it happens and its shared by the ghost and the hunters
 #include "defs.h"
 
 // puts an entity in its starting room and records REC_INIT

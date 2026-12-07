@@ -1,6 +1,7 @@
 // van.c, the van's devices (one counting semaphore per type) and the case board (with its lock)
 #include "defs.h"
 
+// Tries to give the hunter one requested device from the van
 bool van_checkout(struct Van* van, struct Hunter* hunter,
                   enum EvidenceType device)
 {
@@ -21,6 +22,7 @@ bool van_checkout(struct Van* van, struct Hunter* hunter,
     return true;
 }
 
+// Returns the device the hunter is holding to the van
 bool van_return(struct Van* van, struct Hunter* hunter)
 {
     const struct Room* room = hunter->current_room;
@@ -37,6 +39,7 @@ bool van_return(struct Van* van, struct Hunter* hunter)
     return true;
 }
 
+// Adds a hunter's unreported evidence to the case board at the van
 bool van_report(struct Van* van, struct Hunter* hunter)
 {
     const struct Room* room = hunter->current_room;
@@ -55,6 +58,7 @@ bool van_report(struct Van* van, struct Hunter* hunter)
     return true;
 }
 
+// Checks the case board and writes the identified ghost type if solved
 bool van_identify_ghost(struct Van* van, enum GhostType* ghost)
 {
     pthread_mutex_lock(&van->board_lock);

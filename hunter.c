@@ -7,6 +7,7 @@ struct TrailNode {
     struct TrailNode* next;
 };
 
+// Saves the room the hunter is leaving on top of its trail
 int hunter_trail_push(struct Hunter* hunter, struct Room* room)
 {
     struct TrailNode* node = malloc(sizeof(*node));
@@ -21,6 +22,7 @@ int hunter_trail_push(struct Hunter* hunter, struct Room* room)
     return C_OK;
 }
 
+// Removes and returns the newest room on the trail, or NULL if it's empty
 struct Room* hunter_trail_pop(struct Hunter* hunter)
 {
     struct TrailNode* node = hunter->trail;
@@ -35,6 +37,7 @@ struct Room* hunter_trail_pop(struct Hunter* hunter)
     return room;
 }
 
+// Frees every breadcrumb in the hunter's trail
 void hunter_trail_clear(struct Hunter* hunter)
 {
     while (hunter->trail != NULL) {
@@ -42,6 +45,7 @@ void hunter_trail_clear(struct Hunter* hunter)
     }
 }
 
+// Opens the hunter's recorder and places the hunter at the entry
 int hunter_place(struct Hunter* hunter, struct Room* entry, int crew_index)
 {
     int status = recorder_open(&hunter->recorder, ENTITY_HUNTER, crew_index);
@@ -54,6 +58,7 @@ int hunter_place(struct Hunter* hunter, struct Room* entry, int crew_index)
     return C_OK;
 }
 
+// Moves the hunter from its room to another, clearing the trail at the entry
 static void hunter_change_room(struct Hunter* hunter, struct Room* to,
                                int following_trail)
 {
@@ -66,6 +71,7 @@ static void hunter_change_room(struct Hunter* hunter, struct Room* to,
     }
 }
 
+// Moves the hunter through a connection, pushing the room it leaves onto the trail
 int hunter_move_outward(struct Hunter* hunter, int neighbour_index)
 {
     struct Room* from = hunter->current_room;
@@ -87,6 +93,7 @@ int hunter_move_outward(struct Hunter* hunter, int neighbour_index)
     return C_OK;
 }
 
+// Moves the hunter back to the room on top of its trail
 int hunter_move_back(struct Hunter* hunter)
 {
     struct Room* from = hunter->current_room;
@@ -104,6 +111,7 @@ int hunter_move_back(struct Hunter* hunter)
     return C_OK;
 }
 
+// Searches the hunter's room with its device and saves any evidence found
 bool hunter_search(struct Hunter* hunter)
 {
     if (hunter->current_room == NULL) {
@@ -117,6 +125,7 @@ bool hunter_search(struct Hunter* hunter)
     return found != EV_NONE;
 }
 
+// Reports, checks for a solved case, then swaps the hunter's device at the van
 static bool hunter_visit_van(struct Hunter* hunter)
 {
     struct Van* van = hunter->current_room->van;
@@ -139,6 +148,7 @@ static bool hunter_visit_van(struct Hunter* hunter)
     return false;
 }
 
+// Removes the hunter from the building for good with the given reason
 static void hunter_exit(struct Hunter* hunter, enum ExitReason reason)
 {
     room_exit(hunter->current_room, ENTITY_HUNTER, &hunter->recorder, reason);
@@ -148,6 +158,7 @@ static void hunter_exit(struct Hunter* hunter, enum ExitReason reason)
     hunter_trail_clear(hunter);
 }
 
+// Runs one hunter turn: fear, leaving, the van, searching, then moving
 int hunter_turn(struct Hunter* hunter)
 {
     struct Room* room = hunter->current_room;

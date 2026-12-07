@@ -65,7 +65,7 @@ static int run_threaded(struct Ghost* ghost, struct Building* building)
         return C_ERR_ALLOC;
     }
     return C_OK;
-    }
+}
 
 int main(int argc, char* argv[])
 {
