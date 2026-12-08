@@ -47,7 +47,7 @@ struct Room {
     int index; //its position in the file (0, 1, 2...)
     bool is_entry;
     struct Van* van;
-    struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected arrows
+    struct Room* neighbours[BLDG_MAX_ROOMS]; // arrows to connected rooms
     int neighbour_count; // how many arrows are used
     bool has_ghost; // is the ghost in this room right now?
     int hunter_count; // how many hunters are in this room
@@ -72,7 +72,7 @@ struct Hunter {
 
 struct Ghost {
     enum GhostType  type;        // which ghost (its 3 evidence bits)
-    struct Room*    room;        // the room  in
+    struct Room*    room;        // the room its in
     int             turns_left;  // turns until dawn
     bool            exited;      // has it left the building?
     struct Recorder rec;         // its diary
