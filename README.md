@@ -3,7 +3,7 @@
 Partner #1: Julian Munoz (101345740) 
 Partner #2: Christopher Neville (101372372)
 
-- Julian worked on the building (loading, printing and rejecting bad `.bldg` files), the crew in a growable array and cleanup, the shared room functions (place, enter, leave, exit, haunt), the ghost, the results printout, and Part B threads with the room and case board locks.
+- Julian worked on the building (loading, printing and rejecting bad `.bldg` files), the crew in a growable array and cleanup, the shared room functions (place, enter, leave, exit, haunt), the ghost, the results printout, and Part B threads with the room and case board locks (also worked on a bit of the semaphores with Christopher).
 - Christopher worked on the hunters (placement, movement, the breadcrumb trail, searching, fear and exits), the van (device checkout and return, reporting, identifying the ghost), the sequential round loop, and the Part B device semaphores.
 
 In summary, the program simulates a ghost hunt, meaning it loads a building and a crew from binary files, then a ghost wanders the building leaving evidence while hunters search it with devices from the van, until they identify the ghost, get too scared, or run out of time at dawn. It runs one turn at a time, or with `--threaded`, one thread per entity.
