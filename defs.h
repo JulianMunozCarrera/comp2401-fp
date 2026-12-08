@@ -114,7 +114,7 @@ int hunter_move_outward(struct Hunter* hunter, int neighbour_index); // moves th
 int hunter_move_back(struct Hunter* hunter); // moves the hunter to the room at the top of its trail
 
 bool hunter_search(struct Hunter* hunter); // searches the hunter's current room and saves any matching evidence
-int hunter_turn(struct Hunter* hunter); // runs one turn for an active hunter //
+int hunter_turn(struct Hunter* hunter); // runs one turn for an active hunter
 bool van_checkout(struct Van* van, struct Hunter* hunter, enum EvidenceType device); // tries to give the hunter one requested device from the van
 bool van_return(struct Van* van, struct Hunter* hunter); // returns the device the hunter is holding to the van
 bool van_report(struct Van* van, struct Hunter* hunter); // adds a hunter's unreported evidence to the shared board at the van
