@@ -80,7 +80,7 @@ None
 Every source you used, as described in the Assignment Handbook. For code reused from your own past assignments, say which assignment and which functions. Name your discussion partner, if you had one, and what you discussed. Write "None" if you did not use any.
 
 - COMP 2401 project specification, getting started guide, and provided starter code
-- Codex & Claude used for help with syntax, along with explaining and helping better understanding certain concepts like threading, mutex and semaphores. It was also used for help with git/github basics. Neither Codex nor Claude generated any of the code and was not given any specification or provided code.
+- Codex and Claude were used for help with syntax, and with explaining and helping better understanding certain concepts like threading, mutex and semaphores. It was also used for help with git/github basics (first time working on a group coding project together). Neither Codex or Claude generated any of the code and was not given any specification or provided code.
 
 ## Certification
 
